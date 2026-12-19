@@ -2,8 +2,14 @@
 layout: home
 
 hero:
-  text: MaoLao API 新手使用文档
-  tagline: 从注册、创建 API Key、选择模型、异步生图到理解计费额度，按真实项目方式整理的一站式教程。
+  text: MaoLao API 使用指南
+  tagline: 从创建 API Key 到首次调用，跟着图文教程接入常用的编程工具和聊天客户端。
+  image:
+    src: /maolao-guide.webp
+    alt: 戴着耳机的黑猫在笔记本电脑上写代码
+    width: 1448
+    height: 1086
+    fetchpriority: high
   actions:
     - theme: brand
       text: 快速开始
@@ -11,37 +17,29 @@ hero:
     - theme: alt
       text: 查看工具教程
       link: /tools/
-
-features:
-  - title: 面向新手
-    details: 尽量用直白步骤解释 API Key、Base URL、模型名、分组和额度，不假设你已经熟悉开发工具。
-  - title: 内容清晰
-    details: 按注册、创建 API Key、客户端配置和问题排查拆分，适合第一次接触 API 的用户。
-  - title: 可维护项目
-    details: 使用 VitePress、异步数据脚本和 GitHub Pages 工作流组织，适合长期维护。
 ---
 
 <HomeDataCards />
 
-## MaoLao API 是什么
+## 常见问题
 
-MaoLao API 是一个 AI 模型聚合与分发网关。它把不同模型服务整理成兼容 OpenAI、Claude、Gemini 等客户端习惯的 API 调用方式，让你可以在一个控制台里管理模型、分组、额度和 API Key。
+<details id="maolao-api-是什么">
+<summary>MaoLao API 是什么？</summary>
 
-对新手来说，你可以先把它理解成三件事：
+MaoLao API 是一个 AI 模型聚合与分发网关。你可以在同一个控制台管理 API Key、模型、分组和额度，通过兼容 OpenAI、Claude 或 Gemini 的接口连接自己的客户端。
 
-1. **控制台**：注册、登录、充值、查看额度、创建 API Key。
-2. **API 地址**：客户端或代码里填写的 Base URL，例如公开配置推荐的 API 域名。
-3. **模型和分组**：模型决定能力和基础消耗，分组决定线路、稳定性、适用客户端和倍率。
+</details>
 
-## 本教程适合谁
+<details id="本教程适合谁">
+<summary>第一次用 API，应该从哪里开始？</summary>
 
-- 第一次使用 API Key 接入 AI 工具的人。
-- 想把 MaoLao API 配进 Cherry Studio、Claude Code、Codex CLI 或自己代码里的人。
-- 想弄懂模型倍率、分组倍率、固定消耗、额度消耗关系的人。
-- 后续希望维护一份公开文档站的人。
+先按 [快速开始](/quick-start) 注册、创建密钥并完成一次调用。已经有 Key 的用户，可以直接在 [工具接入](/tools/) 里找到对应软件，核对 Base URL、协议和模型 ID。
 
-## 阅读顺序
+</details>
 
-建议从 [快速开始](/quick-start) 开始，完成一次最小可用调用；然后阅读 [创建 API Key](/api-key) 和 [计费与额度](/billing-quota)。需要图片生成时，继续看 [异步生图任务](/images-tasks)。如果你已经会配置客户端，可以直接进入 [工具接入](/tools/) 查看对应软件的图文教程。
+<details id="阅读顺序">
+<summary>怎样选择模型和分组？</summary>
 
-需要分类、判断或评分时，阅读 [TypeSafe / Jev API](/typesafe-jev)，使用同步接口获取结构化结果。
+模型决定能完成的任务，分组影响可用线路、模型范围与计费倍率。先确认工具要求的协议，再到控制台核对分组支持的模型。费用计算见 [计费与额度](/billing-quota)。
+
+</details>

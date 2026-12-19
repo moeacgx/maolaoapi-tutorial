@@ -2,7 +2,7 @@
 
 Cherry Studio 可以在“模型服务”里新增自定义提供商。本页根据这台电脑上 Cherry Studio v2.0.5 的真实界面编写，用图片带你完成 MaoLao API 的服务商和模型配置。
 
-教程中的新增窗口是空白表单，未展示或使用任何真实 API Key。
+如果使用 iPhone、iPad 或安卓手机，请看 [Cherry Studio Mobile](/tools/mobile#cherry-mobile)。本页的根地址填法对应下图的桌面版表单。
 
 ## 下载地址
 
@@ -42,7 +42,7 @@ Cherry Studio 的新增表单填写的是“API 根地址”，不是完整接�
 3. `OpenAI` Base URL
 4. `Anthropic` Base URL
 
-MaoLao API 使用 OpenAI 兼容接口，因此只填写 `OpenAI` 这一栏；`Anthropic` 保持空白。
+本例使用 OpenAI 兼容接口，只填写 `OpenAI` 一栏，`Anthropic` 保持空白。
 
 ## 第 3 步：填写名称、Key 和 OpenAI 地址
 

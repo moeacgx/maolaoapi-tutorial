@@ -24,7 +24,7 @@ OpenAI Compatible 不是一个单独软件，所以不需要下载。你只要�
 
 ## 第 1 步：确认基础字段
 
-把下面几项先记下来，后面所有软件基本都会用到。
+本页按 SDK 使用的 OpenAI 兼容基础地址说明。若软件显示「API 主机」或自动拼接路径，先对照 [各工具的地址速查](/tools/#base-url)。
 
 ![MaoLao API 通用 Provider 配置示意图](/tutorial-shots/common-provider.svg)
 
@@ -37,7 +37,7 @@ OpenAI Compatible 不是一个单独软件，所以不需要下载。你只要�
   <div class="ml-field-row">
     <div>Base URL</div>
     <div><code>https://api.maolaoapi.cc/v1</code></div>
-    <div>必须带 <code>/v1</code>。</div>
+    <div>客户端仅追加操作名时，保留 <code>/v1</code>。</div>
   </div>
   <div class="ml-field-row">
     <div>备用 Base URL</div>
@@ -61,25 +61,31 @@ OpenAI Compatible 不是一个单独软件，所以不需要下载。你只要�
 | Responses | `https://api.maolaoapi.cc/v1/responses` | 支持新版 Responses API 的工具 |
 | Models | `https://api.maolaoapi.cc/v1/models` | 客户端刷新模型列表时可能会调用 |
 
-如果软件只让你填 Base URL，就填 `https://api.maolaoapi.cc/v1`，不要把 `/chat/completions` 一起填进去。
+如果软件自动添加 `/chat/completions`，Base URL 填 `https://api.maolaoapi.cc/v1`。若自动添加 `/v1/chat/completions`，填写 `https://api.maolaoapi.cc`。两种填法最终应指向表格里的同一条完整地址。
 
-## 第 3 步：用 curl 测试
+## 第 3 步：用 curl 测试 {#curl}
 
-把 `YOUR_API_KEY` 换成你的 Key，把 `gpt-5.4-mini` 换成你准备使用的模型名。
+在 Bash 中 [临时设置 `MAOLAO_API_KEY`](/tools/agents#key)，在同一窗口选择与工具相同的协议。把 `YOUR_MODEL_ID` 换成当前分组可用的完整模型 ID。
 
-```bash
+::: code-group
+
+```bash [Chat Completions]
 curl https://api.maolaoapi.cc/v1/chat/completions \
-  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Authorization: Bearer $MAOLAO_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "model": "gpt-5.4-mini",
-    "messages": [
-      { "role": "user", "content": "你好，测试一下接口是否可用" }
-    ]
-  }'
+  -d '{"model":"YOUR_MODEL_ID","messages":[{"role":"user","content":"只回复 OK"}]}'
 ```
 
-看到返回内容里有回答文本，就说明 Key、Base URL、模型名这三项基本正常。
+```bash [Responses]
+curl https://api.maolaoapi.cc/v1/responses \
+  -H "Authorization: Bearer $MAOLAO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"YOUR_MODEL_ID","input":"只回复 OK"}'
+```
+
+:::
+
+Chat Completions 的回答在 `choices[0].message.content`，Responses 的回答在 `output` 数组中的消息项。到 [使用日志](https://maolaoapi.com/console/log) 核对这次请求。若只有一种协议可用，请按目标客户端需要的协议选择模型。
 
 ## 第 4 步：在代码中调用
 
@@ -105,7 +111,7 @@ console.log(await response.json());
 
 <div class="ml-checklist">
 
-- Base URL 已经包含 `/v1`。
+- 最终请求路径包含一次 `/v1`，操作名和协议一致。
 - 请求头里有 `Authorization: Bearer 你的Key`。
 - 模型名来自 MaoLao API 控制台，没有手动缩写。
 - 当前 Key 的分组支持这个模型。
@@ -119,5 +125,5 @@ console.log(await response.json());
 | --- | --- | --- |
 | 返回 `401` | Key 填错、Key 被禁用、没有加 `Bearer` | 重新复制 Key，并检查请求头 |
 | 返回模型不存在 | 模型名拼写错误，或 Key 分组不支持 | 回到 MaoLao API 控制台复制完整模型名 |
-| 客户端无法保存 | Base URL 填成了纯域名或填了完整接口路径 | 只填 `https://api.maolaoapi.cc/v1` |
+| 客户端无法保存 | 地址格式不符合输入框要求 | 核对是 API 主机、Base URL 还是完整端点 |
 | 请求很慢 | 当前网络到主域名不稳定 | 切换备用 Base URL 后再测 |

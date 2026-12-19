@@ -1,44 +1,107 @@
 <script setup>
+import { onUnmounted, ref } from "vue";
 import { withBase } from "vitepress";
 
-const apiUrls = ["https://api.maolaoapi.cc/v1", "https://api.maolaoapi.com/v1"];
+const endpoints = [
+  { label: "主用", url: "https://api.maolaoapi.cc/v1" },
+  { label: "备用", url: "https://api.maolaoapi.com/v1" },
+];
 
-const routes = [
+const tools = [
+  { name: "Claude Code", icon: "claude.ico", path: "claude-code" },
+  { name: "Codex CLI", icon: "codex.svg", path: "codex-cli" },
+  { name: "OpenClaw", icon: "openclaw.svg", path: "openclaw" },
+  { name: "CC Switch", icon: "cc-switch.png", path: "cc-switch" },
+  { name: "Cherry Studio", icon: "cherry.png", path: "cherry-studio" },
+  { name: "Chatbox", icon: "chatbox.ico", path: "chatbox" },
+];
+
+const topics = [
   {
-    title: "5 分钟跑通",
-    text: "从 Base URL、API Key 到第一次请求，按步骤完成最小可用配置。",
-    link: "/quick-start",
+    title: "新手入门",
+    links: [
+      { text: "创建 API Key", link: "/api-key" },
+      { text: "选择接入工具", link: "/tools/choose-tool" },
+      { text: "手机端接入", link: "/tools/mobile" },
+      { text: "常见问题排查", link: "/tools/troubleshooting" },
+    ],
   },
   {
-    title: "创建 API Key",
-    text: "按用途创建独立 Key，学会分组、额度上限和安全保存。",
-    link: "/api-key",
+    title: "API 与开发",
+    links: [
+      { text: "OpenAI 兼容接口", link: "/tools/openai-compatible" },
+      { text: "异步生图任务", link: "/images-tasks" },
+      { text: "TypeSafe / Jev API", link: "/typesafe-jev" },
+      { text: "LangChain 与 SDK", link: "/tools/langchain-sdk" },
+    ],
   },
   {
-    title: "工具接入",
-    text: "Claude Code、Cherry Studio、Chatbox、OpenCode 等软件图文教程。",
-    link: "/tools/",
-  },
-  {
-    title: "账户订阅",
-    text: "充值、套餐、订单、额度异常和账户问题的处理步骤。",
-    link: "/account/",
+    title: "账户与计费",
+    links: [
+      { text: "计费与额度", link: "/billing-quota" },
+      { text: "账户与订阅", link: "/account/" },
+      { text: "充值余额", link: "/account/recharge" },
+      { text: "订单与发票", link: "/account/orders-invoices" },
+    ],
   },
 ];
+
+const notice = ref(null);
+let noticeTimer;
+
+async function copyAddress(url) {
+  try {
+    await navigator.clipboard.writeText(url);
+    notice.value = { url, text: "已复制" };
+  } catch {
+    notice.value = { url, text: "请选中地址手动复制" };
+  }
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => {
+    notice.value = null;
+  }, 2200);
+}
+
+onUnmounted(() => clearTimeout(noticeTimer));
 </script>
 
 <template>
-  <section class="ml-route-grid" aria-label="推荐阅读路径">
-    <a v-for="route in routes" :key="route.link" class="ml-route-card" :href="withBase(route.link)">
-      <span>{{ route.title }}</span>
-      <p>{{ route.text }}</p>
-    </a>
+  <section class="ml-endpoints" aria-labelledby="api-base">
+    <h2 id="api-base">OpenAI 兼容地址</h2>
+    <div v-for="{ label, url } in endpoints" :key="url" class="ml-endpoint">
+      <span>{{ label }}</span>
+      <code>{{ url }}</code>
+      <button
+        type="button"
+        class="ml-copy"
+        :aria-label="'复制' + label + ' API 地址'"
+        :title="'复制' + label + '地址'"
+        @click="copyAddress(url)"
+      ></button>
+      <span role="status" class="ml-copy-notice">{{ notice?.url === url ? notice.text : '' }}</span>
+    </div>
   </section>
 
-  <div class="ml-callout" v-if="apiUrls?.length">
-    <strong>推荐 API 地址：</strong>
-    <span v-for="(url, index) in apiUrls" :key="url">
-      <code>{{ url }}</code><span v-if="index < apiUrls.length - 1">、</span>
-    </span>
-  </div>
+  <section class="ml-tools" aria-labelledby="popular-tools">
+    <div class="ml-section-heading">
+      <h2 id="popular-tools">常用工具</h2>
+      <a :href="withBase('/tools/')">全部工具<span class="vpi-arrow-right" aria-hidden="true"></span></a>
+    </div>
+    <div class="ml-tool-list">
+      <a v-for="tool in tools" :key="tool.path" :href="withBase('/tools/' + tool.path)">
+        <img :src="withBase('/tool-icons/' + tool.icon)" alt="" width="28" height="28" />
+        {{ tool.name }}
+      </a>
+    </div>
+  </section>
+
+  <nav class="ml-topics" aria-label="按主题浏览文档">
+    <section v-for="topic in topics" :key="topic.title">
+      <h2>{{ topic.title }}</h2>
+      <a v-for="item in topic.links" :key="item.link" :href="withBase(item.link)">
+        {{ item.text }}
+        <span class="vpi-chevron-right" aria-hidden="true"></span>
+      </a>
+    </section>
+  </nav>
 </template>

@@ -1,6 +1,6 @@
 # Cursor
 
-Cursor 接入 MaoLao API 后，可以把代码解释、生成、重构等请求转到自定义模型。建议为 Cursor 单独创建一个 Key，方便限制额度和查看消耗。
+本教程适用于模型设置里提供 `Override OpenAI Base URL` 或等效自定义地址选项的 Cursor 版本。建议为 Cursor 单独创建一个 Key，方便限制额度和查看消耗。
 
 ## 下载地址
 
@@ -15,33 +15,24 @@ Cursor 接入 MaoLao API 后，可以把代码解释、生成、重构等请求�
 
 ## 第 1 步：进入模型设置
 
-打开 Cursor 设置页，找到 `Models`、`AI`、`API Provider` 或类似名称的区域。
+进入 **Cursor Settings → Models**，展开 API Keys 或 OpenAI API Key 区域。先找 `Override OpenAI Base URL`。如果版本或组织策略只允许官方服务商，只有 Key 输入框时请改用 [Cline](/tools/cline) 或 [Codex 扩展](/tools/vscode#codex) 等独立入口。
 
-<div class="ml-guide-note">
-界面位置参考：通常在 Cursor 的 Settings 里，和模型选择、API Key、自定义 Provider 放在同一组。不同版本名称可能略有变化，但核心字段都是 Base URL、API Key、Model。
-</div>
+## 第 2 步：设置自定义地址
 
-## 第 2 步：新增 OpenAI 兼容配置
+1. 打开地址覆盖选项，填写 `https://api.maolaoapi.cc/v1`。核对主机名后，在对应密钥栏粘贴 MaoLao API 的 Key。
+2. 若界面提供 `Verify`，执行验证。验证出错时先看失败的请求路径和验证使用的模型，部分版本会用预设模型进行检查。
+3. 在 Models 中启用目标模型。若支持 `Add Model`，可手动添加当前分组有权使用的完整模型 ID。
 
-在 Provider 类型里选择 OpenAI 兼容配置。常见名称包括：
+## 第 3 步：核对连接字段
+
+下面是通用字段示意，实际入口以当前版本的模型设置为准。
 
 ![MaoLao API 通用 Provider 配置示意图](/tutorial-shots/common-provider.svg)
-
-- `OpenAI Compatible`
-- `Custom OpenAI`
-- `OpenAI API`
-- `Custom Provider`
-
-如果 Cursor 只显示官方 OpenAI Key 输入框，先找是否有 `Override OpenAI Base URL` 或 `自定义地址` 选项。
-
-## 第 3 步：填写连接字段
-
-如果 Cursor 的界面和图片不完全一样，也不用紧张。只要找到相同含义的四个字段：Provider 名称、Base URL、API Key、Model，就可以按图填写。
 
 <div class="ml-field-table">
   <div class="ml-field-row">
     <div>Provider 名称</div>
-    <div>建议填写 <code>MaoLao API</code>。</div>
+    <div>提供名称字段时填 <code>MaoLao API</code>。</div>
     <div>方便以后和官方 OpenAI、Claude 等配置区分。</div>
   </div>
   <div class="ml-field-row">
@@ -65,19 +56,11 @@ Cursor 接入 MaoLao API 后，可以把代码解释、生成、重构等请求�
 
 保存后先不要直接打开大项目测试，建议按下面顺序验证：
 
-1. 新建一个空白文件。
-2. 输入一段很短的函数，例如加法函数。
-3. 让 Cursor 解释这段代码。
-4. 能正常返回后，再测试代码补全、重构和长上下文任务。
+1. 新建聊天，在模型选择器里明确选择刚启用的模型，避免自动选路。
+2. 发「只回复 OK」，到 [使用日志](https://maolaoapi.com/console/log) 核对令牌、时间和模型。
+3. 在小文件里选中一段函数，让模型解释它。若要使用 Agent，再单独验证该模型的工具调用能力。
 
-## 推荐配置方式
-
-| 使用场景 | 建议 |
-| --- | --- |
-| 日常补全 | 选响应快、消耗低的模型 |
-| 复杂重构 | 选代码能力强、上下文更长的模型 |
-| 多设备使用 | 使用同一个 Cursor 专用 Key，方便查日志 |
-| 团队共享 | 每个人单独 Key，避免费用混在一起 |
+Tab 补全等专用功能由编辑器独立提供。通过聊天验证后，仍需按当前版本支持的功能范围使用。[自带 API Key 的适用范围](https://cursor.com/docs/settings/api-keys)
 
 ## 常见问题
 
@@ -85,5 +68,5 @@ Cursor 接入 MaoLao API 后，可以把代码解释、生成、重构等请求�
 | --- | --- |
 | 显示认证失败 | 重新复制 API Key，确认没有空格、没有填错 Key |
 | 显示模型不可用 | 检查模型名和 Key 分组是否匹配 |
-| 没有自定义 Base URL | 当前 Cursor 版本或入口不支持，需要升级或换支持自定义 Provider 的入口 |
+| 验证通过但日志里没有对应请求 | 关掉自动选模，检查地址覆盖开关是否仍启用，确认新聊天使用了所选模型 |
 | 响应慢 | 切换备用 Base URL：`https://api.maolaoapi.com/v1` |
