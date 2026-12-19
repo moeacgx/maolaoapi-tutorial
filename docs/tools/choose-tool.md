@@ -6,9 +6,13 @@
 
 | 你想做什么 | 建议先看 | 为什么 |
 | --- | --- | --- |
+| 在手机上聊天 | [手机端四款应用](/tools/mobile) | 对照 Chatbox、Kelivo、RikkaHub 和 Cherry Studio Mobile 的地址填法 |
 | 日常聊天、翻译、总结 | [Chatbox](/tools/chatbox) 或 [Cherry Studio](/tools/cherry-studio) | 界面直观，适合第一次配置 API Key |
-| 写代码、改项目 | [Claude Code](/tools/claude-code)、[Codex CLI](/tools/codex-cli)、[OpenCode](/tools/opencode) | 更适合在项目目录里处理代码 |
-| 在 VS Code 里用 AI | [Cline](/tools/cline) | 不需要换编辑器，直接在 VS Code 里配置 |
+| 写代码、改项目 | [Claude Code](/tools/claude-code)、[Codex CLI](/tools/codex-cli)、[Gemini CLI](/tools/gemini-cli)、[OpenCode](/tools/opencode) | 更适合在项目目录里处理代码 |
+| 在编辑器里用模型 | [VS Code 扩展](/tools/vscode)、[Cursor](/tools/cursor) | 根据实际聊天面板选择配置入口 |
+| 管理多个编程工具 | [CC Switch](/tools/cc-switch#import)、[magpie](/tools/magpie) | 从控制台导入，或在本机统一给工具分配模型 |
+| 配个人助手 | [OpenClaw](/tools/openclaw)、[Hermes Agent](/tools/agents#hermes) | 网关配置文件与交互式设置各有示例 |
+| 已经在用其他命令行工具 | [更多编程工具](/tools/agents) | 包含 Pi、Oh My Pi、Grok Build、Kimi Code、MiniMax Code 和 DeepSeek Harness |
 | 配多个模型和服务商 | [Cherry Studio](/tools/cherry-studio) 或 [LobeHub](/tools/lobehub) | 适合管理多个 Provider 和模型 |
 | 想先验证 Key 是否能用 | [OpenAI Compatible](/tools/openai-compatible) | 最通用，能快速排查 Base URL、Key、模型名 |
 | 遇到频繁断线 | [常见问题排查](/tools/troubleshooting) 或 [Codex CLI](/tools/codex-cli) | 先排网络、代理和客户端重试问题 |
@@ -18,20 +22,14 @@
 第一次配置建议按这个顺序：
 
 1. 先完成 [创建 API Key](/api-key)。
-2. 再看 [OpenAI Compatible](/tools/openai-compatible)，理解 `Base URL`、`API Key`、`Model` 三个字段。
+2. 先看 [Base URL 速查](/tools/#base-url)，确认软件需要的是根地址、带版本的基础地址，还是完整端点。
 3. 如果你要聊天，选 [Chatbox](/tools/chatbox) 或 [Cherry Studio](/tools/cherry-studio)。
 4. 如果你要写代码，选 [Claude Code](/tools/claude-code) 或 [Codex CLI](/tools/codex-cli)。
 5. 成功后再配置第二个软件，不要一开始同时改很多工具。
 
-## 每篇教程都按这个方法读
+## 已经装好软件时
 
-不要只复制命令或只看截图。建议每一篇都按固定顺序读：
-
-1. 先看“下载地址”，确认你装的是对应软件。
-2. 再看“准备工作”，把 Key、Base URL、模型 ID 准备好。
-3. 对照每一步截图填写，不要跳步。
-4. 做最小测试，只发送一句短消息。
-5. 最后看“配置检查清单”和“常见问题”。
+在 [工具目录](/tools/) 直接找到软件名。先确认供应商、协议、完整模型 ID，再发一条短消息。到 [使用日志](https://maolaoapi.com/console/log) 按时间和令牌核对，确认消息发给了预期的供应商。
 
 ## 三个最容易填错的地方
 

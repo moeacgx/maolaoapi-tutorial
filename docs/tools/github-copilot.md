@@ -1,6 +1,6 @@
 # GitHub Copilot
 
-GitHub Copilot 是 GitHub 官方的编程助手服务，在 VS Code 中通常通过 `GitHub Copilot Chat` 扩展使用。它不是 OpenAI Compatible 客户端，不能像 Cherry Studio、OpenCode 那样直接填写 MaoLao API 的 Base URL 和 API Key。
+使用 GitHub 提供的模型时，通过 GitHub 账号授权。要在 VS Code 聊天窗口里选用 MaoLao API，先看当前版本的模型管理器是否提供 [Custom Endpoint](#custom-endpoint)。其他扩展的配置入口见 [VS Code 扩展](/tools/vscode)。
 
 本页截图来自这台电脑上的 VS Code 真实界面。
 
@@ -40,86 +40,40 @@ GitHub Copilot
 
 ![VS Code 中的 GitHub Copilot 设置真实截图](/tutorial-shots/github-copilot-vscode-settings.png)
 
-这些设置用于控制 Copilot 在 VS Code 里的行为，不是第三方 API 配置页。
+这些开关控制 Copilot 的行为。添加第三方模型要打开 VS Code 的语言模型管理器。
 
-## 能不能直接接入 MaoLao API？
+## 在 VS Code 聊天中添加 MaoLao API {#custom-endpoint}
 
-不能按普通方式直接接入。
+1. 按 `Ctrl+Shift+P`（macOS 用 `Cmd+Shift+P`），运行 `Chat: Manage Language Models`。也可从聊天窗口的模型选择器点齿轮进入。
+2. 选择「Add Models → Custom Endpoint」，分组名称填 `MaoLao API`。按提示填写显示名，使用 [令牌页](https://maolaoapi.com/console/token) 创建的 Key。密钥只在 VS Code 的供应商密钥提示中输入，GitHub 登录页使用 GitHub 账号。
+3. 按模型实际支持的协议选 API 类型。VS Code 会打开 `chatLanguageModels.json`，保留生成的密钥引用和已有模型，找到这个供应商下的 `models`，核对以下字段。
 
-GitHub Copilot 的调用链路由 GitHub 官方托管，用户在 VS Code 里登录的是 GitHub 账号，而不是填写 OpenAI Compatible 服务商。它没有像下面这样的 MaoLao API 配置字段：
+| API 类型 | `apiType` | 模型的 `url` |
+| --- | --- | --- |
+| Chat Completions | `chat-completions` | `https://api.maolaoapi.cc/v1/chat/completions` |
+| Responses | `responses` | `https://api.maolaoapi.cc/v1/responses` |
+| Messages | `messages` | `https://api.maolaoapi.cc/v1/messages` |
 
-<div class="ml-field-table">
-  <div class="ml-field-row">
-    <div>Base URL</div>
-    <div>官方 Copilot 设置中没有 MaoLao API Base URL 输入框。</div>
-    <div>不要硬填到其他无关设置里。</div>
-  </div>
-  <div class="ml-field-row">
-    <div>API Key</div>
-    <div>官方 Copilot 使用 GitHub 授权。</div>
-    <div>不要把 MaoLao API Key 当作 GitHub 密码或 Token。</div>
-  </div>
-  <div class="ml-field-row">
-    <div>模型 ID</div>
-    <div>官方 Copilot 的模型由 GitHub 提供。</div>
-    <div>不能直接填写 MaoLao API 模型名。</div>
-  </div>
-</div>
+`id` 填实际模型 ID，`name` 填容易识别的显示名。按模型能力填写输入、输出上限，支持工具调用时才开启 `toolCalling`。下面是 `models` 数组中的**单个条目示例**，容量为示例值，使用时按模型规格调整。
 
-::: danger
-不要把 MaoLao API Key 填到 GitHub 登录页、GitHub Token、VS Code 账号授权页面或 Copilot 登录页面。这样不会接入 MaoLao API，还可能泄露 Key。
-:::
+```json
+{
+  "id": "YOUR_MODEL_ID",
+  "name": "MaoLao API 对话",
+  "apiType": "chat-completions",
+  "url": "https://api.maolaoapi.cc/v1/chat/completions",
+  "toolCalling": true,
+  "vision": false,
+  "maxInputTokens": 16384,
+  "maxOutputTokens": 4096
+}
+```
 
-## 正确使用方式
-
-如果你只是想使用 GitHub Copilot：
-
-1. 在 VS Code 安装 GitHub 官方 Copilot 扩展。
-2. 点击 VS Code 中的 GitHub 登录提示。
-3. 在浏览器完成 GitHub 授权。
-4. 回到 VS Code，确认 Copilot 可以聊天或补全。
-5. 在 Copilot 设置中按需调整功能开关。
-
-如果你想使用 MaoLao API 做代码辅助，请换支持自定义 Provider 的工具。
-
-## MaoLao API 推荐替代工具
-
-下面这些工具更适合填写 MaoLao API 的 Base URL 和 Key：
-
-| 工具 | 适合场景 |
-| --- | --- |
-| [OpenCode](/tools/opencode) | 桌面端代码智能体，支持自定义提供商 |
-| [Cherry Studio](/tools/cherry-studio) | 图形界面验证 Key、添加模型比较直观 |
-| [Codex CLI](/tools/codex-cli) | 命令行代码任务、项目阅读和修改 |
-| [CC Switch](/tools/cc-switch) | 切换 Codex 相关供应商配置 |
-| [Cline](/tools/cline) | VS Code 内使用自定义模型服务 |
+保存后打开新聊天，从 MaoLao API 分组中明确选中模型，发「只回复 OK」。在 [使用日志](https://maolaoapi.com/console/log) 里核对本次请求的时间、令牌和模型。
 
 ## 常见问题
 
-### 我在 Copilot 设置里找不到 Base URL
-
-这是正常的。GitHub Copilot 不是 OpenAI Compatible 客户端，官方设置页不会提供 MaoLao API 的 Base URL 输入框。
-
-### 我能不能用第三方扩展改 Copilot 的接口？
-
-不建议把第三方扩展当成 GitHub Copilot 官方配置教程来使用。若你要接入 MaoLao API，请直接使用支持 OpenAI Compatible 的工具，例如 OpenCode、Cherry Studio 或 Cline。
-
-### Copilot 提示需要登录或订阅
-
-按 GitHub 官方流程登录 GitHub 账号，并确认你的账号是否有 Copilot 权限。MaoLao API 余额和 Copilot 订阅不是同一套系统。
-
-### 想在 VS Code 里用 MaoLao API 怎么办？
-
-使用支持自定义 API 的 VS Code 扩展，例如 Cline，然后在 Cline 的 Provider 设置里填写 MaoLao API，而不是在 GitHub Copilot 里填写。
-
-## 检查清单
-
-<div class="ml-checklist">
-
-- 已在 VS Code 扩展页确认安装的是 GitHub 官方 Copilot 扩展。
-- 已知道 Copilot 使用 GitHub 账号授权。
-- 没有把 MaoLao API Key 填到 GitHub 登录或 Copilot 授权页面。
-- 已确认官方 Copilot 设置中没有 MaoLao API Base URL 输入框。
-- 如果要接入 MaoLao API，已改用 OpenCode、Cherry Studio、Codex CLI、CC Switch 或 Cline。
-
-</div>
+- **只有 GitHub 登录按钮**：先到命令面板找语言模型管理器。版本或组织策略未提供自定义端点时，可选用 [Cline](/tools/cline) 的 OpenAI Compatible 入口。
+- **模型在列表里，Agent 会话里没有**：确认模型支持工具调用。使用 Copilot Agent Host 的版本还需核对 `chat.agentHost.byokModels.enabled` 和组织策略。[VS Code 官方接入说明](https://code.visualstudio.com/docs/agent-customization/model-providers)
+- **聊天能用，行内补全仍提示登录**：自带 Key 的接入范围是聊天和支持自定义模型的辅助任务。行内补全、语义搜索等功能依赖 GitHub 账号及相应权限。
+- **已经添加模型，Codex 或 Claude Code 扩展仍提示配置**：这两个扩展分别读取自己的服务商设置，见 [扩展配置入口](/tools/vscode)。

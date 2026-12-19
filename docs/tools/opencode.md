@@ -2,7 +2,7 @@
 
 OpenCode Desktop 支持在软件内添加“自定义提供商”。本页按照这台电脑上 OpenCode Desktop 的真实界面编写，使用 MaoLao API 时不需要手动改项目文件。
 
-截图中的表单都是空白示例，没有填写或公开任何真实 API Key。
+使用命令行的用户可直接查看 [OpenCode CLI 配置](#cli)。
 
 ## 下载地址
 
@@ -125,7 +125,54 @@ OpenCode 会根据你之后选择的模型自动请求对应接口。
 请只回复：OpenCode 连接成功
 ```
 
-能正常回复，就说明基础 URL、Key 和模型 ID 已经生效。
+收到回复后，在 [使用日志](https://maolaoapi.com/console/log) 中核对时间、令牌和模型，确认这次会话选中了 MaoLao API。
+
+## OpenCode CLI 配置 {#cli}
+
+运行 `opencode --version` 确认主要版本。先在启动 OpenCode 的终端里 [设置 `MAOLAO_API_KEY`](/tools/agents#key)，再编辑用户级 `~/.config/opencode/opencode.json`。已有配置时合并相应条目，将 `YOUR_MODEL_ID` 换成完整的模型 ID，`name` 是显示名。
+
+::: code-group
+
+```json [OpenCode 2]
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "maolao": {
+      "name": "MaoLao API",
+      "env": ["MAOLAO_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { "baseURL": "https://api.maolaoapi.cc/v1" },
+      "models": {
+        "YOUR_MODEL_ID": { "name": "MaoLao API 对话" }
+      }
+    }
+  }
+}
+```
+
+```json [OpenCode 1]
+{
+  "provider": {
+    "maolao": {
+      "name": "MaoLao API",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "https://api.maolaoapi.cc/v1",
+        "apiKey": "{env:MAOLAO_API_KEY}"
+      },
+      "models": {
+        "YOUR_MODEL_ID": { "name": "MaoLao API 对话" }
+      }
+    }
+  }
+}
+```
+
+:::
+
+在同一终端启动 `opencode`，输入 `/models`，搜索 `maolao` 并选择对应模型。新开会话测试。若没有看到条目，检查配置层级和用户目录。V2 使用 `providers`，V1 使用 `provider`，同一供应商保留一份定义即可。
+
+[OpenCode 2 供应商配置](https://opencode.ai/docs/providers/) · [OpenCode 1 供应商配置](https://opencode.ai/v1/docs/providers/)
 
 ## 常见问题
 
@@ -153,7 +200,7 @@ https://api.maolaoapi.cc/v1
 
 确认新模型已在 OpenCode 的模型选择处选中。必要时完全退出 OpenCode Desktop 后重新打开，再新建一个会话测试。
 
-## 配置检查清单
+## 桌面版配置检查清单
 
 <div class="ml-checklist">
 

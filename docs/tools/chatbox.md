@@ -2,6 +2,8 @@
 
 Chatbox 是一个桌面聊天客户端，适合用 MaoLao API 做日常聊天、翻译、长文总结和代码问答。本教程按本机 Chatbox `1.22.3` 的真实界面编写。
 
+使用手机时，直接看 [Chatbox 手机端设置](/tools/mobile#chatbox)。地址栏自动补齐的路径可能随版本变化，按最终请求预览核对。
+
 ## 下载地址
 
 - 官方下载页：[https://chatboxai.app/en](https://chatboxai.app/en)

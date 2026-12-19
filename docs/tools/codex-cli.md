@@ -5,11 +5,11 @@ Codex CLI 是运行在终端里的 Codex。它没有网页配置表单，安装�
 - 命令行：安装、启动、检查版本。
 - `config.toml`：选择模型、服务商和 API 地址。
 
-本教程按 OpenAI 官方 Codex CLI 文档整理，并补充 MaoLao API 的配置方式。下面的终端截图来自这台电脑上实际运行的 Codex CLI，不使用模拟软件界面。
+本页以手动配置为例。已安装 [CC Switch](/tools/cc-switch#import) 时，可以直接从令牌页导入，应用选 Codex。使用 [VS Code 扩展](/tools/vscode#codex) 或桌面应用时，也要确认应用进程能读取密钥。[Codex 客户端配置说明](https://developers.openai.com/codex/ide/settings/)
 
 ## 下载地址
 
-- Codex CLI 官方文档：[https://learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs/codex/cli)
+- Codex CLI 官方文档：[https://developers.openai.com/codex/cli/](https://developers.openai.com/codex/cli/)
 - Codex CLI 配置基础：[https://developers.openai.com/codex/config-basic](https://developers.openai.com/codex/config-basic)
 - Codex CLI 配置进阶：[https://developers.openai.com/codex/config-advanced](https://developers.openai.com/codex/config-advanced)
 - Codex 官方 GitHub：[https://github.com/openai/codex](https://github.com/openai/codex)
@@ -19,8 +19,8 @@ Codex CLI 是运行在终端里的 Codex。它没有网页配置表单，安装�
 如果你只是想让 Codex CLI 使用 MaoLao API，完整流程就是：
 
 1. 安装 Codex CLI。
-2. 创建 MaoLao API Key。
-3. 把 Key 放进 Windows 用户环境变量。
+2. 在 [令牌页](https://maolaoapi.com/console/token) 创建 Key，选支持 Responses 和工具调用的模型。
+3. 设置 `MAOLAO_API_KEY` 环境变量。
 4. 在 `config.toml` 中写入 MaoLao API 的服务商配置。
 5. 进入一个项目目录，运行 `codex` 测试。
 
@@ -76,70 +76,42 @@ codex --version
 
 建议单独创建 Key，这样以后遇到额度或权限问题时，更容易判断是不是 Codex CLI 导致的。
 
-## 第 3 步：在 Windows 中保存 API Key
+## 第 3 步：设置 API Key {#key}
 
-### 方法 A：使用 PowerShell 保存
+首次使用建议临时设置。选择当前系统对应的命令，运行后在隐藏输入提示中粘贴 Key。保持这个窗口打开，稍后在同一窗口启动 `codex`。
 
-把下面命令中的 `你的真实Key` 替换成 MaoLao API 控制台复制的 Key：
+::: code-group
 
-```powershell
-[Environment]::SetEnvironmentVariable("MAOLAO_API_KEY", "你的真实Key", "User")
+```powershell [Windows PowerShell]
+$maoKey = Read-Host 'MaoLao API Key' -AsSecureString
+$env:MAOLAO_API_KEY = [Net.NetworkCredential]::new('', $maoKey).Password
 ```
 
-关闭当前 PowerShell，再打开一个新的 PowerShell。然后用下面的命令检查变量是否存在：
-
-```powershell
-if ($env:MAOLAO_API_KEY) {
-  "MAOLAO_API_KEY 已读取"
-} else {
-  "没有读取到 MAOLAO_API_KEY"
-}
+```bash [macOS / Linux · Bash]
+read -r -s -p 'MaoLao API Key: ' MAOLAO_API_KEY
+printf '\n'
+export MAOLAO_API_KEY
 ```
 
-这里只显示“已读取”，不会把完整 Key 打印到屏幕上。
-
-### 方法 B：只对当前窗口临时设置
-
-如果你只是想测试一次，可以使用：
-
-```powershell
-$env:MAOLAO_API_KEY = "你的真实Key"
-```
-
-关闭这个 PowerShell 窗口后，临时变量就会失效。长期使用建议使用方法 A。
-
-## 第 4 步：打开 Codex CLI 配置文件
-
-Codex CLI 的用户配置文件位置是：
-
-```text
-C:\Users\你的用户名\.codex\config.toml
-```
-
-把上面的“你的用户名”换成 Windows 登录用户名。例如：
-
-```text
-C:\Users\Administrator\.codex\config.toml
-```
-
-如果 `.codex` 文件夹或 `config.toml` 不存在，可以手动创建。建议使用记事本打开：
-
-```powershell
-notepad "$HOME\.codex\config.toml"
-```
-
-::: warning
-如果文件里已经有其他设置，不要全部删除。只需要新增或修改 `model_provider`、`model` 和 `[model_providers.maolao]` 相关部分。
 :::
 
-## 第 5 步：写入 MaoLao API 配置
+macOS 使用 zsh 时，可以先输入 `bash`。临时变量随终端关闭而失效。在 Windows 中希望每次都能使用时，可通过系统的「编辑用户环境变量」保存 `MAOLAO_API_KEY`，然后重启终端、编辑器或桌面应用。共享电脑上优先使用临时方式。
 
-把下面配置复制到 `config.toml`。其中 `<模型ID>` 必须替换成 MaoLao API 控制台显示的完整模型名：
+## 第 4 步：打开用户配置文件 {#config}
+
+- Windows 默认位置为 `%USERPROFILE%\.codex\config.toml`，PowerShell 中可用 `notepad "$HOME\.codex\config.toml"` 打开。
+- macOS 和 Linux 默认位置为 `~/.codex/config.toml`。
+- 设置了 `CODEX_HOME` 时，打开该目录中的 `config.toml`。VS Code 里也可以用 Codex 面板右上角齿轮打开配置文件。
+
+若目录或文件不存在，可先手动创建。服务商配置写在用户配置里，项目目录下的 `.codex/config.toml` 无法覆盖这些服务商字段。
+
+## 第 5 步：写入 MaoLao API 配置 {#provider}
+
+将 `<模型ID>` 替换为对当前令牌开放的完整模型 ID。前两行是顶层设置，放在第一个 `[表名]` 之前。文件中已有同名项或 `[model_providers.maolao]` 时更新原项，重复声明会导致 TOML 解析失败。
 
 ```toml
 model_provider = "maolao"
 model = "<模型ID>"
-model_reasoning_effort = "medium"
 
 [model_providers.maolao]
 name = "MaoLao API"
@@ -186,12 +158,7 @@ wire_api = "responses"
 
 ### 1. 进入一个项目文件夹
 
-不要直接在很大的硬盘根目录测试，先准备一个小文件夹：
-
-```powershell
-mkdir "$HOME\Desktop\codex-test"
-cd "$HOME\Desktop\codex-test"
-```
+在刚才设置密钥的终端里进入一个熟悉的小项目。若要用 `codex exec` 做一次性测试，选择已有的 Git 仓库。
 
 ### 2. 启动 Codex CLI
 
@@ -202,10 +169,10 @@ codex
 第一次测试时输入一条简单指令：
 
 ```text
-请只回复：Codex CLI 已通过 MaoLao API 连接成功
+只回复 OK
 ```
 
-能正常返回，就说明 Key、Base URL、模型和 Responses API 配置基本正确。
+收到回复后，打开 [使用日志](https://maolaoapi.com/console/log)，用令牌名称、模型和时间核对这次请求。回复里的文字本身无法证明实际选择了哪个供应商。
 
 ### 3. 直接执行一次性任务
 
@@ -249,7 +216,7 @@ npm install -g @openai/codex
 
 依次检查：
 
-1. 是否使用了新的 PowerShell 窗口。
+1. 临时设置时是否从同一终端启动，持久保存后是否重启过应用。
 2. 环境变量名称是否完全写成 `MAOLAO_API_KEY`。
 3. `config.toml` 中的 `env_key` 是否也是 `MAOLAO_API_KEY`。
 4. Key 是否已过期、被删除或额度不足。
@@ -273,9 +240,9 @@ env_key = MAOLAO_API_KEY
 
 不要在 Base URL 后面重复添加 `/responses`，也不要把 Key 写进引号以外的其他字符。
 
-### 经常出现 `Reconnect` 或 `Reconnecting`
+### 经常出现 `Reconnect` 或 `Reconnecting` {#reconnect}
 
-这通常是代理程序没有被 Codex CLI 正确识别。先确认代理软件正在运行，再在当前 PowerShell 中设置代理：
+先核对请求是否到达 `/v1/responses`，并检查错误码、模型权限和网络稳定性。如果当前网络需要代理，确认代理软件正在运行，再在启动 Codex 的 PowerShell 中设置代理：
 
 ```powershell
 $env:HTTP_PROXY = "http://127.0.0.1:你的HTTP或Mixed端口"
@@ -301,7 +268,7 @@ codex
 
 - 已安装并能运行 `codex --version`。
 - 已创建专用的 MaoLao API Key。
-- Key 保存在 Windows 环境变量中，没有写进项目文件。
+- 启动 Codex 的进程可以读取 `MAOLAO_API_KEY`，项目文件中没有明文 Key。
 - `model_provider` 与 `[model_providers.maolao]` 名称一致。
 - `base_url` 以 `/v1` 结尾，没有重复添加接口路径。
 - `wire_api` 写成 `responses`。
@@ -312,7 +279,7 @@ codex
 
 ## 官方资料
 
-- [Codex CLI 官方文档](https://learn.chatgpt.com/docs/codex/cli)
+- [Codex CLI 官方文档](https://developers.openai.com/codex/cli/)
 - [Codex 基础配置](https://developers.openai.com/codex/config-basic)
 - [Codex 高级配置](https://developers.openai.com/codex/config-advanced)
 - [Codex 配置参考](https://developers.openai.com/codex/config-reference)

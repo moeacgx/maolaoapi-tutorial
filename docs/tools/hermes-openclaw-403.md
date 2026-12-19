@@ -2,6 +2,8 @@
 
 Hermes 或 OpenClaw 遇到 `403` 时，常见原因是请求路径、鉴权头、代理规则或上游限制不匹配。
 
+第一次接入请先按 [Hermes Agent 的交互式配置](/tools/agents#hermes) 或 [OpenClaw 的配置文件示例](/tools/openclaw) 操作。以下步骤以 OpenAI Chat Completions 为例。
+
 ## 先确认三件事
 
 1. API Key 是否有效。
@@ -28,13 +30,8 @@ Hermes 或 OpenClaw 遇到 `403` 时，常见原因是请求路径、鉴权头�
 
 ## 最小对比测试
 
-先用 curl 跳过工具本身：
+在运行工具的设备上，使用同一枚 Key、模型 ID 和协议执行 [最小请求](/tools/openai-compatible#curl)。OpenClaw 网关在远程运行时，本机测试只能说明本机的网络情况。
 
-```bash
-curl https://api.maolaoapi.cc/v1/chat/completions \
-  -H "Authorization: Bearer YOUR_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"model":"gpt-5.4-mini","messages":[{"role":"user","content":"test"}]}'
-```
-
-curl 能通而工具 403，问题通常在工具或代理配置。
+- 两边都报 `403`：核对令牌分组、模型权限和 IP 限制，记录报错时间、请求 ID 和脱敏后的错误信息。
+- 只有工具报 `403`：确认实际加载的配置、供应商、模型和代理是否与对照请求一致。代理转发时应保留原有路径和鉴权头。
+- 文本成功、带工具的请求失败：检查模型是否支持工具调用，先把问题缩小到一个只读工具。

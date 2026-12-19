@@ -1,6 +1,6 @@
-# Claude Coworks
+# Claude Desktop / Cowork
 
-下面使用 Claude Desktop 的真实界面截图，按截图里实际显示的字段配置 MaoLao API。教程只写截图中确实存在的按钮和选项，不再使用示意界面。
+本页适用于提供第三方推理设置的 Claude Desktop。桌面应用通过 Anthropic Messages 连接 MaoLao API。使用终端编程工具时，请看 [Claude Code](/tools/claude-code)。
 
 ## 下载地址
 
@@ -11,50 +11,43 @@
 
 先完成这三件事：
 
-1. 在 MaoLao API 控制台创建一个专用 Key，建议命名为 `claude-coworks`。
+1. 在 [令牌页](https://maolaoapi.com/console/token) 创建一个专用 Key，建议命名为 `claude-desktop`。
 2. 在 MaoLao API 控制台确认你要用的 Claude 系列模型，并复制完整模型名。
 3. 不要把 API Key 发到群聊、截图或公开仓库。
 
 <div class="ml-callout">
-这页是 Claude Desktop 的第三方推理配置。截图里的网关地址填 MaoLao API：<code>https://api.maolaoapi.cc/v1</code>，不要填其他教程中的 API 地址。
+Gateway Base URL 填根地址 <code>https://api.maolaoapi.cc</code>。Claude Desktop 会自动追加 <code>/v1/messages</code>。请选择支持 Messages、流式输出和工具调用的模型。
 </div>
 
-## 第 1 步：打开开发者菜单
+## 第 1 步：打开 Claude Desktop
 
-这一步是进入第三方推理配置的入口。不要点击左侧的 `Code`，也不要先进入账号设置。
+启动桌面应用，停留在 Home 首页，点击左上角的三横菜单。
 
-1. 打开 Claude Desktop，停留在 Home 首页。
-2. 点击窗口左上角的三横菜单图标。
-3. 鼠标停在 `Developer` 上。
-4. 在展开的菜单中点击 `Configure Third-Party Inference...`。
+![Claude Desktop 首页真实截图](/tutorial-shots/claude-coworks-home.png)
 
-下面是这台电脑上 Claude Desktop 的真实菜单截图。看到 `Developer` 和 `Configure Third-Party Inference...` 就说明入口已经打开，可以继续下一步。
+## 第 2 步：打开第三方推理设置
+
+如果还看不到 `Developer`，先在「Help → Troubleshooting」中选择 `Enable Developer Mode`。macOS 使用屏幕顶部菜单栏，Windows 使用应用左上角菜单。然后点击「Developer → Configure Third-Party Inference...」，进入第三方推理配置窗口。
 
 ![Claude Desktop 开发者菜单真实截图](/tutorial-shots/claude-coworks-developer-menu.png)
 
 ::: tip
-`Settings` 里的 `Desktop app > Developer` 页面主要用于本地 MCP 服务器，不是本教程要找的第三方推理配置。配置 MaoLao API 时，请以本节截图中的 `Configure Third-Party Inference...` 为准。
+`Settings → Desktop app → Developer` 主要用于本地 MCP 服务器。如果开发者模式选项也没有显示，确认安装版本和组织策略是否允许该功能。[Claude Desktop 官方设置](https://claude.com/docs/third-party/claude-desktop/in-app-configuration)
 :::
-
-::: warning
-如果左上角菜单里没有 `Developer`，先将 Claude Desktop 更新到最新版后完全退出并重新打开。不同版本和账号开放的功能可能不同；不要随意修改配置文件或在首页直接粘贴 API Key。
-:::
-
-## 第 2 步：确认已打开 Claude Desktop
-
-先打开 Claude Desktop。你看到下面这个 Home 首页，就说明软件已经正常启动。
-
-![Claude Desktop 首页真实截图](/tutorial-shots/claude-coworks-home.png)
-
-完成上一步后，会打开标题为 `Configure third-party inference` 的配置窗口。窗口标题、左侧 `Connection` 菜单和右侧字段应与下一张截图一致。
 
 ## 第 3 步：按真实配置页填写 Connection
 
 进入配置页后，左侧选中 `Connection`。右侧上方的连接类型选择 `Gateway`。
 
-![Claude Desktop Configure third-party inference 真实配置截图](/tutorial-shots/claude-coworks-connection.png)
+::: warning 注意旧截图中的地址
+旧截图只用于定位字段。图中的地址多写了 `/v1`，请在 **Gateway Base URL** 填 `https://api.maolaoapi.cc`，避免请求变成 `/v1/v1/messages`。[官方网关配置说明](https://claude.com/docs/third-party/claude-desktop/gateway)
+:::
 
-请对照截图逐项填写：
+::: details 查看 Connection 字段位置（旧版截图）
+![Claude Desktop 配置界面，网关地址以正文为准](/tutorial-shots/claude-coworks-connection.png)
+:::
+
+按下表填写各项。
 
 <div class="ml-field-table">
   <div class="ml-field-row">
@@ -69,8 +62,8 @@
   </div>
   <div class="ml-field-row">
     <div>Gateway Base URL</div>
-    <div><code>https://api.maolaoapi.cc/v1</code></div>
-    <div>必须带 <code>/v1</code>。</div>
+    <div><code>https://api.maolaoapi.cc</code></div>
+    <div>填写根地址，客户端追加 <code>/v1/messages</code>。</div>
   </div>
   <div class="ml-field-row">
     <div>Gateway API key</div>
@@ -90,9 +83,9 @@
 
 按下面顺序操作：
 
-1. 确认 `Gateway Base URL`、`Gateway API key`、`Gateway auth scheme` 三项和截图一致。
+1. 确认 `Gateway Base URL`、`Gateway API key`、`Gateway auth scheme` 三项和上表一致。
 2. 点击右上方的 `Test connection`。
-3. 测试成功后，点击右下角的 `Apply Changes`。
+3. 测试成功后，点击右下角的 `Apply Changes`，若出现 `Save & Restart`，保存并重启。
 4. 回到 Claude Desktop 首页，新建对话测试。
 
 建议第一次只发下面这句话：
@@ -101,7 +94,7 @@
 请只回复：配置成功
 ```
 
-能正常回复就表示网关地址和 Key 基础配置已经生效。之后再测试代码解释、文件分析或长对话。
+收到回复后，到 [使用日志](https://maolaoapi.com/console/log) 核对令牌、模型和时间。之后再测试文件分析或长对话。
 
 ## 第 5 步：模型与额度提醒
 
@@ -123,7 +116,7 @@
 - 已进入 `Configure third-party inference` 页面。
 - Connection 选的是 `Gateway`。
 - Credential kind 选的是 `Static API key`。
-- Gateway Base URL 是 `https://api.maolaoapi.cc/v1`。
+- Gateway Base URL 是 `https://api.maolaoapi.cc`。
 - API Key 来自 MaoLao API 控制台，没有多余空格。
 - Gateway auth scheme 选的是 `x-api-key`。
 - 已先点击 `Test connection`，成功后再点 `Apply Changes`。

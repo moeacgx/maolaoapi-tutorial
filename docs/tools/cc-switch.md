@@ -1,15 +1,48 @@
 # CC Switch
 
-CC Switch 用来保存和切换不同 AI 服务商的 API 配置。本页按这台电脑上正在运行的 CC Switch 真实界面编写，适合把 Codex 供应商配置为 MaoLao API。
-
-截图中的已有供应商、账号或图标仅用于说明位置；本教程不会公开任何已有的 API Key。
+CC Switch 用来保存和切换不同 AI 服务商的 API 配置。已经安装 CC Switch 的用户，可以从控制台直接导入 Claude、Codex 或 Gemini。需要手动填写时，跳到 [Codex 图文配置](#manual)。
 
 ## 下载地址
 
 - 官方网站：[https://ccswitch.io/en/](https://ccswitch.io/en/)
 - 官方 GitHub Releases：[https://github.com/farion1231/cc-switch/releases](https://github.com/farion1231/cc-switch/releases)
 
-## 配置前准备
+## 从令牌页导入 {#import}
+
+1. 在安装了 CC Switch 的电脑上打开 [MaoLao API 令牌页](https://maolaoapi.com/console/token)。创建或找到给目标工具使用的令牌，确认分组支持要选的模型。
+2. 在该行的「更多」菜单中点 **CC Switch**，打开「填入 CC Switch」。先选**应用**，再填名称和主模型。切换应用会重置名称和模型选择。
+3. 点 **打开 CC Switch**。浏览器询问时允许打开已安装的 CC Switch。核对导入窗口里的应用、供应商地址和模型，确认导入。在对应应用的供应商列表里检查 MaoLao API 已启用。
+4. 重启目标客户端或新开终端，发送「只回复 OK」。到 [使用日志](https://maolaoapi.com/console/log) 核对这枚令牌和模型。
+
+| 应用 | 主模型怎么选 | 启动后核对的接口 |
+| --- | --- | --- |
+| [Claude](/tools/claude-code) | 支持 Messages 的模型。Haiku、Sonnet、Opus 按需指定 | `/v1/messages` |
+| [Codex](/tools/codex-cli) | 支持 Responses 和工具调用的模型 | `/v1/responses` |
+| [Gemini](/tools/gemini-cli) | 支持 Gemini 原生接口的模型 | `/v1beta/models/…` |
+
+导入地址由站点提供。Codex 地址应以单个 `/v1` 结尾。Claude Code 和 Gemini CLI 使用各自协议的根地址，若目标线路只开放 `/v1`，请先核实 Gemini 原生入口。
+
+::: warning
+导入链接中含有完整 Key，仅在自己的设备上交给 CC Switch 打开。不要将链接、二维码或完整弹窗截图转发给他人。
+:::
+
+**点了没有反应**：先打开一次 CC Switch，确认当前电脑已安装桌面版，允许浏览器打开外部应用。内置浏览器无法唤起时，在系统浏览器打开令牌页重试，或按下方手动配置。
+
+## 其他应用怎么添加 {#more-apps}
+
+令牌页的导入弹窗提供 Claude、Codex、Gemini 三项。要配置其他应用，先在 CC Switch 侧栏选中对应应用，点「添加供应商」，再按版本选择自定义配置或 OpenAI Compatible。以目标分组支持 Chat Completions 为例，Base URL 填 `https://api.maolaoapi.cc/v1`，分别填入 Key 和完整模型 ID。
+
+- **[OpenCode](/tools/opencode) 与 [OpenClaw](/tools/openclaw)**：添加后可保留多个供应商。回到工具里选中新加的模型，确认当前会话实际使用它。
+- **[Hermes](/tools/agents#hermes)**：添加后在供应商卡片上点启用。若已有多个端点，用 `hermes model` 核对当前选择。
+- **[Pi](/tools/agents#pi)**：启用后在 Pi 内用 `/model` 选择模型。
+
+安装的版本没有对应应用时，按各工具教程手动接入。[CC Switch 添加供应商说明](https://github.com/farion1231/cc-switch/blob/main/docs/user-manual/zh/2-providers/2.1-add.md)
+
+## 手动配置 Codex {#manual}
+
+以下截图以 CC Switch 的 Codex 供应商表单为例。配置 Claude 或 Gemini 时，切换到对应应用，按上表的链接核对协议与地址。
+
+### 配置前准备
 
 开始前准备好下面三项：
 
@@ -21,17 +54,17 @@ CC Switch 用来保存和切换不同 AI 服务商的 API 配置。本页按这�
 不要把 API Key 写在供应商名称、备注或截图里。Key 只填写在 `API Key` 输入框。
 :::
 
-## 第 1 步：在首页点击新增
+### 第 1 步：在首页点击新增
 
-打开 CC Switch。右上角橙色圆形 `+` 按钮就是“新增供应商”入口。
+在 CC Switch 侧栏选 Codex。下图版本右上角橙色圆形 `+` 按钮就是“新增供应商”入口。
 
 ![CC Switch 真实首页与新增按钮](/tutorial-shots/cc-switch-live-home.png)
 
 点击 `+` 后进入“添加新供应商”页面。
 
-## 第 2 步：选择 Codex 供应商和自定义配置
+### 第 2 步：选择 Codex 供应商和自定义配置
 
-页面顶部会显示 `Codex 供应商` 和 `统一供应商` 两个分类。
+旧版顶部显示 `Codex 供应商` 和 `统一供应商` 两个分类。新版可在选预设时直接选 `自定义配置`。
 
 如果你要给 Codex 配置 MaoLao API：
 
@@ -47,7 +80,7 @@ CC Switch 用来保存和切换不同 AI 服务商的 API 配置。本页按这�
 不要因为列表里有很多预设服务商就随便选择。MaoLao API 使用本页的 `自定义配置`，这样地址、Key 和协议都由你自己明确填写。
 :::
 
-## 第 3 步：填写供应商名称、Key 和请求地址
+### 第 3 步：填写供应商名称、Key 和请求地址
 
 选择 `自定义配置` 后向下滚动，会看到实际输入框。
 
@@ -83,7 +116,7 @@ CC Switch 用来保存和切换不同 AI 服务商的 API 配置。本页按这�
   </div>
 </div>
 
-### `完整 URL` 要不要打开？
+#### `完整 URL` 要不要打开？
 
 截图中 `完整 URL` 开关默认是关闭状态。第一次配置时保持关闭。
 
@@ -99,7 +132,7 @@ https://api.maolaoapi.cc/v1/responses
 https://api.maolaoapi.cc/v1
 ```
 
-## 第 4 步：确认高级选项中的协议
+### 第 4 步：确认高级选项中的协议
 
 继续向下滚动，打开 `高级选项`。本机真实界面会显示 `上游格式`，默认选项是 `Responses（原生）`。
 
@@ -116,7 +149,7 @@ https://api.maolaoapi.cc/v1
 黄色提示写着“填写兼容 OpenAI Response 格式的服务端地址”。MaoLao API 的基础地址填写为 `https://api.maolaoapi.cc/v1`，不要在地址末尾额外添加 `/responses`。
 :::
 
-## 第 5 步：保存供应商
+### 第 5 步：保存供应商
 
 确认以下项目后，点击右下角蓝色 `+ 添加`：
 
@@ -128,9 +161,9 @@ https://api.maolaoapi.cc/v1
 
 添加成功后会回到首页，并出现你填写的 `MaoLao API` 供应商卡片。
 
-## 第 6 步：用小任务测试
+### 第 6 步：用小任务测试
 
-新供应商出现在首页后，先完全退出并重新打开需要使用的 Codex 工具，再在一个小目录中测试。
+在 Codex 供应商列表找到新卡片并启用它。完全退出并重新打开 Codex，在一个小目录中新建会话。
 
 建议先发一条简单指令：
 
@@ -162,13 +195,13 @@ https://api.maolaoapi.cc/v1
 
 ### 添加后调用仍然是旧配置
 
-确认新供应商卡片已经出现在首页，然后完全退出并重启需要使用的 Codex 工具。不要只关闭终端中的一条任务。
+确认当前应用选的是 Codex，MaoLao API 卡片处于启用状态。退出旧会话，重启客户端。若还在走别的供应商，检查是否有其他配置工具同时接管 Codex。
 
 ### 无法添加
 
 检查是否遗漏 API Key 或 API 请求地址。截图中的底部提示说明，选择预设或自定义配置后，仍需要填写 API Key 等必填字段。
 
-## 配置检查清单
+## Codex 手动配置检查清单
 
 <div class="ml-checklist">
 
@@ -179,7 +212,7 @@ https://api.maolaoapi.cc/v1
 - API 请求地址是 `https://api.maolaoapi.cc/v1`。
 - `完整 URL` 保持关闭。
 - 上游格式是 `Responses（原生）`。
-- 已点击右下角 `+ 添加` 保存。
+- 已点击右下角 `+ 添加` 保存，并在 Codex 下启用这条供应商配置。
 - 已用小任务完成首次测试。
 
 </div>
